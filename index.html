@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>기초대사량 계산기 - BMR·하루 칼로리·BMI 무료 계산</title>
+<meta name="description" content="성별, 나이, 키, 몸무게만 입력하면 기초대사량(BMR), 하루 소비 칼로리(TDEE), BMI를 바로 알려주는 무료 계산기입니다.">
+<link rel="canonical" href="https://hyeonseob040930.github.io/bmr-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="기초대사량 계산기">
+<meta property="og:description" content="성별, 나이, 키, 몸무게만 입력하면 기초대사량(BMR), 하루 소비 칼로리(TDEE), BMI를 바로 알려주는 무료 계산기입니다.">
+<meta property="og:url" content="https://hyeonseob040930.github.io/bmr-calculator/">
+<style>
+:root {
+  --bg: #f5f7fb; --card: #fff; --text: #1c2333; --muted: #667085; --border: #dde2ec;
+  --primary: #2f6fed; --button: #2f6fed; --primary-soft: #e8f0fe; --error: #d92d20;
+  --hero: #2159cf; --hero-shape: #316be4;
+  --low: #69a8f5; --ok: #35b384; --pre: #f2c14b; --o1: #f19a4a; --o2: #e66b4e; --o3: #c9423f;
+  --shadow: 0 8px 28px rgb(28 50 100 / .09);
+  font-family: 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+  color: var(--text); background: var(--bg); color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #11151d; --card: #1a202b; --text: #e6e9ef; --muted: #9aa3b2; --border: #2c3442;
+    --primary: #7aa6ff; --button: #2f6fed; --primary-soft: #1f2b44; --error: #ff8a80;
+    --hero: #173a82; --hero-shape: #1d4699; --shadow: none;
+  }
+}
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; min-height: 100vh; background: var(--bg); line-height: 1.5; }
+button, input, select { font: inherit; }
+:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+
+/* 머리말 */
+.header { position: relative; overflow: hidden; background: var(--hero); color: #fff; padding: 44px 16px 92px; }
+.header > svg { position: absolute; right: 0; top: 0; height: 100%; width: 100%; }
+.header div { position: relative; max-width: 960px; margin: 0 auto; }
+.header h1 { margin: 0 0 8px; font-size: clamp(2rem, 5vw, 2.6rem); line-height: 1.15; letter-spacing: -.02em; }
+.header p { margin: 0; max-width: 32em; color: #e3ecff; word-break: keep-all; }
+
+/* 배치: 원래처럼 폼과 결과를 나란히 */
+.app { position: relative; max-width: 992px; margin: -56px auto 0; padding: 0 16px 48px; }
+.layout { display: grid; gap: 20px; grid-template-columns: 1fr 1.15fr; align-items: start; }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 24px; box-shadow: var(--shadow); }
+.card h2 { margin: 0 0 18px; font-size: 1.2rem; }
+h3 { font-size: 1rem; margin: 22px 0 8px; }
+
+/* 입력 */
+.field { margin-bottom: 16px; }
+.field > label, .field > .label { display: block; font-weight: 600; font-size: .9rem; margin-bottom: 6px; }
+.field input, .field select { width: 100%; min-height: 48px; padding: 10px 12px; font-size: 1rem; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--text); transition: border-color .15s; }
+.field input:hover, .field select:hover { border-color: var(--primary); }
+.field input { padding-right: 44px; appearance: textfield; -moz-appearance: textfield; }
+.field input::-webkit-inner-spin-button { display: none; }
+.field input.invalid { border-color: var(--error); }
+.error { color: var(--error); font-size: .84rem; margin-top: 4px; }
+.error:empty { display: none; }
+.input-unit { position: relative; }
+.input-unit span { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: .9rem; pointer-events: none; }
+.segmented { display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: var(--bg); border: 1px solid var(--border); margin: 0; }
+.segmented label { flex: 1; cursor: pointer; }
+.segmented input { position: absolute; width: 1px; min-height: 0; height: 1px; padding: 0; opacity: 0; }
+.segmented span { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; border-radius: 9px; transition: background .2s; }
+.segmented :checked + span { background: var(--button); color: #fff; font-weight: 600; }
+.segmented :focus-visible + span { outline: 3px solid var(--primary); outline-offset: 2px; }
+.segmented svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.submit { width: 100%; min-height: 52px; margin-top: 6px; border: 0; border-radius: 12px; background: var(--button); color: #fff; font-size: 1.05rem; font-weight: 700; cursor: pointer; transition: filter .15s, transform .1s; }
+.submit:hover { filter: brightness(1.1); }
+.submit:active { transform: scale(.985); }
+
+/* 결과 */
+.empty { color: var(--muted); text-align: center; padding: 36px 0; line-height: 1.6; }
+.empty svg { width: 190px; display: block; margin: 0 auto 18px; }
+.big { display: grid; grid-template-columns: 1fr; justify-items: center; margin-bottom: 18px; }
+.ring { position: relative; width: min(230px, 100%); aspect-ratio: 1; }
+.ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring circle { fill: none; stroke-width: 15; }
+.ring .track { stroke: var(--primary-soft); }
+.ring .arc { stroke: var(--primary); stroke-linecap: round; transition: stroke-dashoffset .8s cubic-bezier(.2,.7,.2,1); }
+.ring .in { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+.ring .label { color: var(--muted); font-size: .88rem; }
+.ring .value { font-size: 2.9rem; line-height: 1.1; font-weight: 800; color: var(--primary); letter-spacing: -.03em; }
+.ring small { color: var(--muted); font-size: .88rem; }
+.tdee { margin-top: 10px; text-align: center; }
+.tdee b { font-size: 1.25rem; }
+.tdee small { display: block; color: var(--muted); font-size: .84rem; }
+.goals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.goal { background: var(--primary-soft); border-radius: 12px; padding: 12px 6px; text-align: center; }
+.goal.keep { background: var(--button); color: #fff; }
+.goal .name { font-size: .88rem; font-weight: 600; }
+.goal .kcal { font-weight: 800; font-size: 1.15rem; white-space: nowrap; }
+.goal small { font-size: .8rem; }
+.goal:not(.keep) small { color: var(--muted); }
+.bmi { border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 16px; }
+.bmi-top { display: flex; justify-content: space-between; align-items: center; }
+.bmi-top b { font-size: 1.15rem; }
+.bmi .tag { font-weight: 700; display: flex; align-items: center; gap: 7px; }
+.bmi .tag::before { content: ''; width: 11px; height: 11px; border-radius: 50%; background: var(--c); }
+.scale { position: relative; display: flex; gap: 2px; margin-top: 16px; }
+.scale i { height: 10px; border-radius: 3px; }
+.scale u { position: absolute; top: -5px; width: 8px; height: 20px; margin-left: -4px; border-radius: 4px; background: var(--text); border: 2px solid var(--card); transition: left .6s; }
+.ticks { position: relative; height: 20px; margin-top: 3px; font-size: .8rem; color: var(--muted); }
+.ticks span { position: absolute; transform: translateX(-50%); }
+table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+th, td { padding: 9px 6px; border-bottom: 1px solid var(--border); text-align: left; }
+th { color: var(--muted); font-size: .82rem; }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+.meter { height: 5px; margin-top: 4px; border-radius: 3px; background: var(--primary); opacity: .3; }
+tr.current td { color: var(--primary); font-weight: 700; background: var(--primary-soft); }
+tr.current .meter { opacity: 1; }
+.note { color: var(--muted); font-size: .82rem; margin: 14px 0 0; word-break: keep-all; }
+[hidden] { display: none !important; }
+@media (max-width: 680px) { .layout { grid-template-columns: 1fr; } .card { padding: 20px 16px; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<header class="header">
+  <svg viewBox="0 0 1000 220" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+    <g fill="none" stroke="var(--hero-shape)" stroke-width="26">
+      <circle cx="930" cy="110" r="60"/><circle cx="930" cy="110" r="112"/><circle cx="930" cy="110" r="164"/>
+    </g>
+  </svg>
+  <div>
+    <h1>기초대사량 계산기</h1>
+    <p>성별, 나이, 키, 몸무게를 입력하면 기초대사량(BMR)과 하루 권장 칼로리를 알려드려요.</p>
+  </div>
+</header>
+
+<main class="app"><div class="layout">
+  <form class="card" id="form" novalidate>
+    <h2>정보 입력</h2>
+    <div class="field">
+      <span class="label" id="sexLabel">성별</span>
+      <div class="segmented" role="radiogroup" aria-labelledby="sexLabel">
+        <label><input type="radio" name="sex" value="male" checked><span><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8" cy="12" r="5"/><path d="M12 8l5-5M12.500 3H17v4.500"/></svg>남성</span></label>
+        <label><input type="radio" name="sex" value="female"><span><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="7" r="5"/><path d="M10 12v7M7 16h6"/></svg>여성</span></label>
+      </div>
+    </div>
+    <div class="field">
+      <label for="age">나이</label>
+      <div class="input-unit"><input id="age" type="number" inputmode="numeric" aria-describedby="age-error"><span>세</span></div>
+      <div class="error" id="age-error"></div>
+    </div>
+    <div class="row">
+      <div class="field">
+        <label for="height">키</label>
+        <div class="input-unit"><input id="height" type="number" inputmode="decimal" aria-describedby="height-error"><span>cm</span></div>
+        <div class="error" id="height-error"></div>
+      </div>
+      <div class="field">
+        <label for="weight">몸무게</label>
+        <div class="input-unit"><input id="weight" type="number" inputmode="decimal" aria-describedby="weight-error"><span>kg</span></div>
+        <div class="error" id="weight-error"></div>
+      </div>
+    </div>
+    <div class="field">
+      <label for="formula">계산 공식</label>
+      <select id="formula">
+        <option value="mifflin">Mifflin-St Jeor (권장)</option>
+        <option value="harris">Harris-Benedict (개정판)</option>
+        <option value="katch">Katch-McArdle (체지방률 필요)</option>
+      </select>
+    </div>
+    <div class="field" id="fatField" hidden>
+      <label for="bodyFat">체지방률</label>
+      <div class="input-unit"><input id="bodyFat" type="number" inputmode="decimal" aria-describedby="bodyFat-error"><span>%</span></div>
+      <div class="error" id="bodyFat-error"></div>
+    </div>
+    <div class="field">
+      <label for="activity">평소 활동량</label>
+      <select id="activity"></select>
+    </div>
+    <button type="submit" class="submit">계산하기</button>
+  </form>
+
+  <section class="card" id="result" aria-live="polite">
+    <h2>결과</h2>
+    <div class="empty" id="empty">
+      <svg viewBox="0 0 190 130" aria-hidden="true">
+        <rect x="18" y="64" width="154" height="62" rx="14" fill="var(--primary-soft)"/>
+        <path d="M45 64a50 50 0 0 1 100 0z" fill="var(--primary)"/>
+        <path d="M57 64a38 38 0 0 1 76 0z" fill="var(--card)"/>
+        <path d="M95 62l17-24" stroke="var(--primary)" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="95" cy="62" r="6" fill="var(--primary)"/>
+        <rect x="58" y="88" width="74" height="10" rx="5" fill="var(--card)"/>
+      </svg>
+      정보를 입력하고<br><b>계산하기</b>를 눌러주세요.
+    </div>
+    <div id="filled" hidden>
+      <div class="big">
+        <div class="ring">
+          <svg viewBox="0 0 200 200" aria-hidden="true"><circle class="track" cx="100" cy="100" r="88"/><circle class="arc" id="arc" cx="100" cy="100" r="88" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/></svg>
+          <div class="in"><span class="label">기초대사량 (BMR)</span><span class="value" id="bmr"></span><small>kcal/일</small></div>
+        </div>
+        <div class="tdee">하루 총 소비 칼로리 (TDEE) <b id="tdee"></b> kcal<small id="share"></small></div>
+      </div>
+      <div class="bmi">
+        <div class="bmi-top"><span>BMI <b id="bmi"></b></span><span class="tag" id="tag"></span></div>
+        <div class="scale" id="scale" aria-hidden="true"></div>
+        <div class="ticks" id="ticks" aria-hidden="true"></div>
+      </div>
+      <div class="goals">
+        <div class="goal"><div class="name">감량</div><div class="kcal" id="lose"></div><small>kcal · -0.5kg/주</small></div>
+        <div class="goal keep"><div class="name">유지</div><div class="kcal" id="keep"></div><small>kcal</small></div>
+        <div class="goal"><div class="name">증량</div><div class="kcal" id="gain"></div><small>kcal · +0.5kg/주</small></div>
+      </div>
+      <h3>활동량별 하루 소비 칼로리</h3>
+      <table><thead><tr><th>활동량</th><th class="num">배수</th><th class="num">kcal</th></tr></thead><tbody id="rows"></tbody></table>
+      <p class="note">※ 계산 결과는 통계 공식에 의한 추정치이며 개인차가 있습니다. 정확한 측정은 의료기관이나 체성분 분석기를 이용하세요.</p>
+    </div>
+  </section>
+</div></main>
+
+<script>
+{
+  const $ = (id) => document.getElementById(id);
+  const fmt = (n) => Math.round(n).toLocaleString('ko-KR');
+  const LEVELS = [
+    ['sedentary', '거의 운동 안 함', '사무직, 운동 없음', 1.2],
+    ['light', '가벼운 활동', '주 1~3회 가벼운 운동', 1.375],
+    ['moderate', '보통 활동', '주 3~5회 중간 강도 운동', 1.55],
+    ['active', '활발한 활동', '주 6~7회 강한 운동', 1.725],
+    ['veryActive', '매우 활발', '육체 노동 또는 하루 2회 훈련', 1.9],
+  ];
+  // 대한비만학회 기준: [상한, 이름, 색]
+  const BMI = [[18.5, '저체중', 'low'], [23, '정상', 'ok'], [25, '비만 전단계', 'pre'], [30, '1단계 비만', 'o1'], [35, '2단계 비만', 'o2'], [Infinity, '3단계 비만', 'o3']];
+  const MIN = 15, MAX = 40;
+  const pos = (v) => (Math.min(Math.max(v, MIN), MAX) - MIN) / (MAX - MIN) * 100;
+
+  $('activity').innerHTML = LEVELS.map(([id, label, desc]) => `<option value="${id}">${label} — ${desc}</option>`).join('');
+  $('scale').innerHTML = BMI.map(([top, , c], i) => `<i style="flex:${pos(top) - pos(i ? BMI[i - 1][0] : MIN)} 0 0;background:var(--${c})"></i>`).join('') + '<u id="marker"></u>';
+  $('ticks').innerHTML = BMI.slice(0, 5).map(([v]) => `<span style="left:${pos(v)}%">${v}</span>`).join('');
+  $('formula').onchange = () => { $('fatField').hidden = $('formula').value !== 'katch'; };
+
+  function calculateBmr(sex, age, h, w, fat, formula) {
+    const male = sex === 'male';
+    if (formula === 'mifflin') return 10 * w + 6.25 * h - 5 * age + (male ? 5 : -161);
+    if (formula === 'harris') return male
+      ? 88.362 + 13.397 * w + 4.799 * h - 5.677 * age
+      : 447.593 + 9.247 * w + 3.098 * h - 4.33 * age;
+    return 370 + 21.6 * w * (1 - fat / 100);
+  }
+
+  function check(id, min, max, message) {
+    const v = $(id).value.trim(), n = Number(v);
+    const ok = v !== '' && Number.isFinite(n) && n >= min && n <= max;
+    $(id).classList.toggle('invalid', !ok);
+    $(id).setAttribute('aria-invalid', !ok);
+    $(id + '-error').textContent = ok ? '' : message;
+    return ok;
+  }
+
+  $('form').onsubmit = (e) => {
+    e.preventDefault();
+    const formula = $('formula').value;
+    const ok = [
+      check('age', 15, 100, '나이는 15~100세 사이로 입력하세요.'),
+      check('height', 100, 250, '키는 100~250cm 사이로 입력하세요.'),
+      check('weight', 25, 300, '몸무게는 25~300kg 사이로 입력하세요.'),
+      formula !== 'katch' || check('bodyFat', 3, 70, '체지방률은 3~70% 사이로 입력하세요.'),
+    ].every(Boolean);
+    if (!ok) { document.querySelector('.field:not([hidden]) .invalid').focus(); return; }
+
+    const [age, h, w, fat] = ['age', 'height', 'weight', 'bodyFat'].map((id) => Number($(id).value));
+    const sex = document.querySelector('[name=sex]:checked').value;
+    const bmr = calculateBmr(sex, age, h, w, fat, formula);
+    const level = LEVELS.find((l) => l[0] === $('activity').value);
+    const tdee = bmr * level[3];
+    const bmi = w / (h / 100) ** 2;
+    const cat = BMI.find(([top]) => bmi < top);
+    const share = 100 / level[3];
+
+    $('empty').hidden = true;
+    $('filled').hidden = false;
+    $('bmr').textContent = fmt(bmr);
+    $('tdee').textContent = fmt(tdee);
+    $('share').textContent = `하루 소비량의 ${Math.round(share)}%가 기초대사량이에요`;
+    $('bmi').textContent = bmi.toFixed(1);
+    $('tag').textContent = cat[1];
+    $('tag').style.setProperty('--c', `var(--${cat[2]})`);
+    $('marker').style.left = pos(bmi) + '%';
+    $('lose').textContent = fmt(Math.max(tdee - 500, 0));
+    $('keep').textContent = fmt(tdee);
+    $('gain').textContent = fmt(Math.max(tdee + 500, 0));
+    $('rows').innerHTML = LEVELS.map(([id, label, , f]) =>
+      `<tr class="${id === level[0] ? 'current' : ''}"><td>${label}<div class="meter" style="width:${f / 1.9 * 100}%"></div></td><td class="num">×${f}</td><td class="num">${fmt(bmr * f)}</td></tr>`).join('');
+    $('arc').getBoundingClientRect();
+    $('arc').style.strokeDashoffset = 100 - share;
+    if (matchMedia('(max-width: 680px)').matches) $('result').scrollIntoView({ block: 'start' });
+  };
+}
+</script>
+</body>
+</html>
