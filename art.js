@@ -51,6 +51,11 @@ const Art = (() => {
     custom: dish(l('M-9 4L9 4M0-6V14', K, 6)), veg: '',
   };
   FOOD.bread = o('M-24 24V-2C-34-8-28-24-14-22H14C28-24 34-8 24-2V24Z', '#f0b76a') + l('M-12-10H12', '#fff', 4);
+  FOOD.snack = o('M-20-26L-16-22L-10-26L-4-22L2-26L8-22L14-26L20-22V24L14 28L8 24L2 28L-4 24L-10 28L-16 24L-20 28Z', R) + c(0, 2, 12, Y) + l('M-5 0Q0 5 5 0', K, 3);
+  FOOD.cookie = c(0, 0, 25, '#d99a4a') + [[-9, -9], [8, -11], [0, 3], [-12, 8], [12, 8]].map(([x, y]) => c(x, y, 3.5, K, 0)).join('');
+  FOOD.candy = o('M-14 0L-30-12V12ZM14 0L30-12V12Z', PK) + c(0, 0, 16, R) + l('M-7-4Q0-12 8-5', '#fff', 4);
+  FOOD.cake = o('M-28 22V-2L14-20L28-2V22Z', '#fff') + l('M-28 10H28', PK, 6) + c(10, -22, 6, R);
+  FOOD.sauce = o('M-5-28H5V-16L14-6V26H-14V-6L-5-16Z', R) + b(-14, 2, 28, 12, 0, '#fff', 3);
   const food = (k, label) => svg('-36 -36 72 72', FOOD[k] || FOOD.custom, label);
   // 접시 위에 한 끼를 담은 그림
   const plate = (ks, label) => {

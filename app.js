@@ -594,22 +594,49 @@
     put('fMacro', [['탄수화물', 'var(--y)'], ['단백질', 'var(--r)'], ['지방', 'var(--v)']].map(([n, c], i) => `<li><i style="background:${c}"></i>${n}<b>${fmt(mac[i])}g</b></li>`).join(''));
     put('fList', SLOTS.map((n, s) => {
       const it = f.filter((x) => x.m === s);
-      return it.length ? `<h3>${n}<b>${fmt(it.reduce((a, x) => a + x.k * x.q, 0))}kcal</b></h3>` + it.map((x) => `<div class="item">${Art.food(x.ic)}<div>${esc(x.n)}<small>${fmt(x.k * x.q)}kcal</small></div><span class="qty"><button type="button" data-q="-.5" data-id="${x.id}" aria-label="${esc(x.n)} 줄이기" ${x.q <= .5 ? 'disabled' : ''}>−</button><b>${num(x.q)}</b><button type="button" data-q=".5" data-id="${x.id}" aria-label="${esc(x.n)} 늘리기">+</button></span><button type="button" data-rm="${x.id}" aria-label="${esc(x.n)} 삭제">×</button></div>`).join('') : '';
+      return it.length ? `<h3>${n}<b>${fmt(it.reduce((a, x) => a + x.k * x.q, 0))}kcal</b></h3>` + it.map((x) => `<div class="item">${Art.food(x.ic)}<div>${esc(x.n)}<small>${fmt(x.k * x.q)}kcal${FOOD[x.n] ? `, ${fmt(FOOD[x.n].g * x.q)}${FOOD[x.n].ml ? 'mL' : 'g'}` : ''}</small></div><span class="qty"><button type="button" data-q="-.5" data-id="${x.id}" aria-label="${esc(x.n)} 줄이기" ${x.q <= .5 ? 'disabled' : ''}>−</button><b>${num(x.q)}</b><button type="button" data-q=".5" data-id="${x.id}" aria-label="${esc(x.n)} 늘리기">+</button></span><button type="button" data-rm="${x.id}" aria-label="${esc(x.n)} 삭제">×</button></div>`).join('') : '';
     }).join(''));
     renderTiles();
   }
+  // 검색: 띄어 쓴 낱말이 모두 들어 있는 음식을 찾고, 정확히 같은 이름과 기본 음식을 앞에 둔다
+  const flat = (t) => t.toLowerCase().replace(/[\s()·,_\-]/g, '');
+  const INDEX = [...FOODS, ...MORE].map((x) => ({ x, n: flat(x.n), all: flat(x.n + (x.mk || '')) }));
+  function findFoods(text, count) {
+    const key = flat(text), q = ALIAS[key] || key, words = ALIAS[key] ? [q] : text.split(/\s+/).map(flat).filter(Boolean);
+    const score = (i) => (i.n === q ? 100 : i.n.startsWith(q) ? 20 : i.n.endsWith(q) ? 12 : 0) + (i.x.cat ? 0 : 15) + Math.min(count[i.x.n] || 0, 10) * 6 - i.n.length * .3;
+    const sort = (l) => l.sort((a, b) => score(b) - score(a)).map((i) => i.x);
+    const hit = INDEX.filter((i) => i.all.includes(q) || i.all.includes(key) || words.every((w) => i.all.includes(w)));
+    if (hit.length) return { list: sort(hit), near: false };
+    // 없으면 두 글자씩 겹치는 정도로 비슷한 이름을 찾는다
+    const bits = new Set(Array.from({ length: Math.max(0, q.length - 1) }, (_, i) => q.slice(i, i + 2)));
+    const near = INDEX.map((i) => [i, [...bits].filter((t) => i.all.includes(t)).length]).filter(([, c]) => c && c >= bits.size * .5).sort((a, b) => b[1] - a[1] || score(b[0]) - score(a[0])).slice(0, 10);
+    return { list: near.map(([i]) => i.x), near: true };
+  }
+  const unit = (x, q) => `${num(q)}${x.u || '인분'}`;
+  let cat = '', rowMax = 30;
+  put('fCats', [['', '자주 먹는 것'], ...Object.entries(CATS)].map(([k, n]) => `<label><input class="sr" type="radio" name="fcat" value="${k}" ${k ? '' : 'checked'}><span>${n}</span></label>`).join(''));
+  $('fCats').addEventListener('click', (e) => { if (e.target.name !== 'fcat') return; cat = e.target.value; $('fFind').value = ''; more = false; rowMax = 30; renderTiles(); });
   function renderTiles() {
-    const q = $('fFind').value.replace(/\s/g, ''), count = {};
+    const q = $('fFind').value.trim(), count = {};
     for (const d of Object.values(st.days)) for (const x of d.f || []) if (FOOD[x.n]) count[x.n] = (count[x.n] || 0) + 1;
-    const all = FOODS.filter((x) => !q || x.n.replace(/\s/g, '').includes(q)).sort((a, b) => (count[b.n] || 0) - (count[a.n] || 0));
-    const show = more || q ? all : all.slice(0, 16);
-    put('fTiles', show.map((x) => `<button type="button" data-food="${esc(x.n)}">${Art.food(x.ic)}${x.n}<small>${fmt(x.kcal)}</small></button>`).join('') || '<p class="hint" style="grid-column:1/-1">없는 음식이에요. 아래에서 직접 추가해요.</p>');
-    $('fMore').hidden = more || !!q;
+    const rows = !!(q || cat);
+    $('fTiles').className = rows ? 'found' : 'tiles';
+    if (!rows) {
+      const all = [...FOODS, ...MORE.filter((x) => count[x.n])].sort((a, b) => (count[b.n] || 0) - (count[a.n] || 0));
+      put('fTiles', (more ? all : all.slice(0, 16)).map((x) => `<button type="button" data-food="${esc(x.n)}">${Art.food(x.ic)}${esc(x.n)}<small>${fmt(x.kcal)}</small></button>`).join(''));
+      $('fMore').hidden = more;
+      return;
+    }
+    const { list, near } = q ? findFoods(q, count) : { list: MORE.filter((x) => x.cat === cat).sort((a, b) => (count[b.n] || 0) - (count[a.n] || 0)), near: false };
+    put('fTiles', (near ? `<p class="hint">${list.length ? `'${esc(q)}'와 비슷한 음식이에요.` : `'${esc(q)}'를 찾지 못했어요.`}</p>` : '') +
+      list.slice(0, rowMax).map((x) => `<button type="button" data-food="${esc(x.n)}">${Art.food(x.ic)}<span>${esc(x.n)}<small>${x.mk ? esc(x.mk) + ', ' : ''}${unit(x, 1)} ${fmt(x.g)}${x.ml ? 'mL' : 'g'}</small></span><b>${fmt(x.kcal)}<small>kcal</small></b></button>`).join('') +
+      (near ? `<button type="button" class="btn ghost" data-new>'${esc(q)}' 직접 추가</button>` : ''));
+    $('fMore').hidden = list.length <= rowMax;
   }
   function moveDay(n) { const d = new Date((fDay || todayKey()) + 'T12:00'); d.setDate(d.getDate() + n); const k = keyOf(d); if (k <= todayKey()) { fDay = k === todayKey() ? null : k; if (cur) renderLog(); } }
   $('fPrev').onclick = () => moveDay(-1);
   $('fNext').onclick = () => moveDay(1);
-  $('fMore').onclick = () => { more = true; renderTiles(); };
+  $('fMore').onclick = () => { if ($('fFind').value.trim() || cat) rowMax += 30; else more = true; renderTiles(); };
   $('fList').addEventListener('click', (e) => {
     const { q, id, rm } = e.target.closest('button')?.dataset || {}, d = st.days[fDay || todayKey()];
     if (rm) d.f = d.f.filter((x) => x.id !== rm);
@@ -619,12 +646,22 @@
   });
   const slotNow = () => Number(picked('slot'));
   let pick = null, from = null;
+  const sum = () => { const x = FOOD[pick.n], q = pick.q, g = (v) => v == null ? '비공개' : fmt(v * q) + 'g'; return `<b>${fmt(x.kcal * q)}kcal</b><br><small>탄수화물 ${g(x.c)}, 단백질 ${g(x.p)}, 지방 ${g(x.f)}</small>`; };
+  $('sheet').addEventListener('input', (e) => {
+    if (e.target.id !== 'gram' || !pick) return;
+    const x = FOOD[pick.n], v = Number(e.target.value), ok = v >= 1 && v <= 5000;
+    $('sheet').querySelector('[data-a=ok]').disabled = !ok;
+    if (!ok) return;
+    pick.q = v / x.g;
+    $('pUnit').textContent = unit(x, pick.q); $('pSum').innerHTML = sum();
+    $('sheet').querySelector('[data-a="-"]').disabled = pick.q <= .5;
+  });
   function drawSheet() {
     const x = FOOD[pick.n];
-    $('sheet').innerHTML = `<div role="dialog" aria-modal="true" aria-label="${pick.n} 양 고르기">${Art.food(x.ic)}<h2>${pick.n}</h2><div class="amount"><button type="button" data-a="-" aria-label="줄이기" ${pick.q <= .5 ? 'disabled' : ''}>−</button><b>${num(pick.q)}인분</b><button type="button" data-a="+" aria-label="늘리기">+</button></div><p>${fmt(x.g * pick.q)}g, <b>${fmt(x.kcal * pick.q)}kcal</b></p><div class="two"><button type="button" class="btn ghost" data-a="x">닫기</button><button type="button" class="btn" data-a="ok">${SLOTS[slotNow()]}에 추가</button></div></div>`;
+    $('sheet').innerHTML = `<div role="dialog" aria-modal="true" aria-label="${esc(pick.n)} 양 고르기">${Art.food(x.ic)}<h2>${esc(pick.n)}</h2>${x.mk ? `<p class="hint">${esc(x.mk)}</p>` : ''}<div class="amount"><button type="button" data-a="-" aria-label="줄이기" ${pick.q <= .5 ? 'disabled' : ''}>−</button><b id="pUnit">${unit(x, pick.q)}</b><button type="button" data-a="+" aria-label="늘리기">+</button></div><label class="gram"><input type="number" inputmode="numeric" id="gram" min="1" max="5000" value="${Math.round(x.g * pick.q)}" aria-label="먹은 양">${x.ml ? 'mL' : 'g'}</label><p id="pSum">${sum()}</p><div class="two"><button type="button" class="btn ghost" data-a="x">닫기</button><button type="button" class="btn" data-a="ok">${SLOTS[slotNow()]}에 추가</button></div></div>`;
   }
   const closeSheet = () => { $('sheet').hidden = true; pick = null; from?.focus({ preventScroll: true }); };
-  $('fTiles').addEventListener('click', (e) => { const b = e.target.closest('[data-food]'); if (!b) return; from = b; pick = { n: b.dataset.food, q: 1 }; drawSheet(); $('sheet').hidden = false; $('sheet').querySelector('[data-a=ok]').focus(); });
+  $('fTiles').addEventListener('click', (e) => { if (e.target.closest('[data-new]')) { $('cName').value = $('fFind').value.trim().slice(0, 20); $('cKcal').focus(); return; } const b = e.target.closest('[data-food]'); if (!b) return; from = b; pick = { n: b.dataset.food, q: 1 }; drawSheet(); $('sheet').hidden = false; $('sheet').querySelector('[data-a=ok]').focus(); });
   $('sheet').addEventListener('click', (e) => {
     const a = e.target.closest('[data-a]')?.dataset.a;
     if (e.target === $('sheet') || a === 'x') return closeSheet();
@@ -714,7 +751,8 @@
   for (const c of CHECKS) document.querySelectorAll(`[name=${c}]`).forEach((e) => { e.checked = (st.form[c] || []).includes(e.value); });
 
   document.addEventListener('input', (e) => {
-    if (e.target.id === 'fFind') { if (cur) renderTiles(); return; }
+    if (e.target.id === 'fFind') { rowMax = 30; if (cur) renderTiles(); return; }
+    if (e.target.id === 'gram' || e.target.name === 'fcat') return;
     if (['cName', 'cKcal'].includes(e.target.id)) return;
     if (e.target.name === 'job' && !(st.h && !st.h.manual && st.h.avg != null)) $('steps').value = JOBS[e.target.value][3];
     if (e.target.id === 'steps' && st.h) st.h.manual = true;
