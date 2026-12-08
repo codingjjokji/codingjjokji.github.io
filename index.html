@@ -2,165 +2,128 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>기초대사량 계산기 - 걸음수별 하루 칼로리와 운동 루틴</title>
-<meta name="description" content="성별, 나이, 키, 몸무게만 입력하면 기초대사량(BMR), 하루 소비 칼로리(TDEE), 감량·유지·증량 칼로리와 운동 루틴까지 바로 알려주는 무료 계산기입니다.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>먹고뛰고 - 기초대사량 계산기, 식단과 운동 루틴</title>
+<meta name="description" content="기초대사량 계산기에 식단 추천과 먹은 칼로리 기록, 운동 루틴까지. 내 몸에 맞는 하루 칼로리를 그림으로 한눈에 보여주는 무료 앱 먹고뛰고입니다.">
 <link rel="canonical" href="https://hyeonseob040930.github.io/bmr-calculator/">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-title" content="먹고뛰고">
+<meta name="theme-color" content="#7b5cff">
 <meta property="og:type" content="website">
-<meta property="og:title" content="기초대사량 계산기">
-<meta property="og:description" content="성별, 나이, 키, 몸무게만 입력하면 기초대사량(BMR), 하루 소비 칼로리(TDEE), 감량·유지·증량 칼로리와 운동 루틴까지 바로 알려주는 무료 계산기입니다.">
+<meta property="og:title" content="먹고뛰고 - 기초대사량 계산기">
+<meta property="og:description" content="내 몸에 맞는 하루 칼로리, 식단, 운동을 그림으로 한눈에 보여주는 무료 앱입니다.">
 <meta property="og:url" content="https://hyeonseob040930.github.io/bmr-calculator/">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&display=swap">
-<style>
-/* 육상 트랙: 칼로리를 레인 위의 거리로 비교한다. 파란 트랙 + 흰 레인 + 노란 포인트 */
-:root {
-  color-scheme: light dark;
-  --bg: light-dark(#ffffff, #0c1230); --ink: light-dark(#0e1747, #eef1ff); --muted: light-dark(#59618a, #a9b2dd);
-  --line: light-dark(#d5daf2, #2c3670); --soft: light-dark(#eef1ff, #161f4d); --blue: light-dark(#2443e6, #8fa3ff);
-  --track: #2443e6; --track-deep: #1a34c4; --navy: #0e1747; --yellow: #ffe04a; --sky: #8ee3ff; --err: light-dark(#c4262e, #ff9a9a);
-  --num: 'Barlow Condensed', 'Pretendard Variable', sans-serif;
-}
-* { box-sizing: border-box; min-width: 0; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 'Pretendard Variable', Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; word-break: keep-all; overflow-x: clip; }
-button, input, select { font: inherit; color: inherit; }
-:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; box-shadow: 0 0 0 6px var(--navy); }
-h1, h2, h3, p { margin: 0; }
-h1 { font-size: clamp(2rem, 4vw, 2.75rem); font-weight: 850; line-height: 1.1; letter-spacing: -.035em; }
-h2 { font-size: clamp(1.6rem, 3vw, 2.1rem); font-weight: 800; line-height: 1.2; letter-spacing: -.03em; }
-h3 { font-size: 1.05rem; font-weight: 750; }
-[hidden] { display: none !important; }
-.sr { position: absolute; width: 1px; height: 1px; opacity: 0; }
-
-/* 첫 화면: 왼쪽 입력, 오른쪽 트랙 */
-.top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }
-.form { padding: 40px clamp(20px, 3.5vw, 56px) 48px max(20px, calc(50vw - 620px)); }
-.form > p { color: var(--muted); margin: 10px 0 26px; }
-fieldset { border: 0; padding: 0; margin: 0 0 26px; }
-legend, .lab { padding: 0; font-weight: 750; margin-bottom: 10px; display: block; }
-.body { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
-.box { display: block; background: var(--soft); border: 2px solid transparent; border-radius: 14px; padding: 9px 14px; cursor: text; }
-.box:focus-within { border-color: var(--blue); }
-.box.bad { border-color: var(--err); }
-.box small { display: block; color: var(--muted); font-size: .85rem; }
-.box span { display: flex; align-items: baseline; gap: 4px; color: var(--muted); }
-.box input { width: 100%; border: 0; background: none; outline: 0; box-shadow: none !important; padding: 0; color: var(--ink); font: 700 1.9rem/1.2 var(--num); appearance: textfield; -moz-appearance: textfield; }
-.box input::-webkit-inner-spin-button { display: none; }
-.err { color: var(--err); font-size: .9rem; margin-top: 8px; }
-.err:empty { display: none; }
-.seg { display: flex; background: var(--soft); border-radius: 14px; padding: 4px; }
-.seg label { flex: 1; cursor: pointer; }
-.seg span { display: grid; place-items: center; min-height: 44px; padding: 0 6px; border-radius: 11px; font-weight: 650; text-align: center; }
-.seg :checked + span { background: var(--track); color: #fff; }
-input:focus-visible + span { outline: 3px solid var(--blue); outline-offset: 2px; }
-.jobs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.jobs label { cursor: pointer; display: grid; }
-.jobs span { border: 2px solid var(--line); border-radius: 14px; padding: 11px 13px; line-height: 1.35; transition: background .15s, border-color .15s; }
-.jobs span:hover { border-color: var(--blue); }
-.jobs b { display: block; font-weight: 750; }
-.jobs small { color: var(--muted); font-size: .85rem; }
-.jobs :checked + span { background: var(--soft); border-color: var(--blue); }
-.steps { display: flex; justify-content: space-between; align-items: baseline; }
-.steps output { font: 700 2rem/1 var(--num); }
-.steps output small { font: 600 1rem 'Pretendard Variable', sans-serif; }
-input[type=range] { appearance: none; -webkit-appearance: none; width: 100%; height: 44px; margin: 0; background: none; cursor: pointer; }
-input[type=range]::-webkit-slider-runnable-track { height: 10px; border-radius: 5px; background: linear-gradient(to right, var(--blue) var(--p), var(--line) var(--p)); }
-input[type=range]::-moz-range-track { height: 10px; border-radius: 5px; background: linear-gradient(to right, var(--blue) var(--p), var(--line) var(--p)); }
-input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 30px; height: 30px; margin-top: -10px; border-radius: 50%; background: var(--yellow); border: 4px solid var(--navy); }
-input[type=range]::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: var(--yellow); border: 4px solid var(--navy); }
-.hint { color: var(--muted); font-size: .9rem; }
-details summary { cursor: pointer; font-weight: 650; min-height: 44px; display: flex; align-items: center; gap: 8px; }
-details summary::before { content: '+'; font: 700 1.3rem var(--num); color: var(--blue); }
-details[open] summary::before { content: '−'; }
-select { width: 100%; min-height: 48px; border: 2px solid var(--line); border-radius: 14px; padding: 0 12px; background: var(--bg); margin-bottom: 8px; }
-
-.track { background: var(--track); color: #fff; padding: 40px max(20px, calc(50vw - 620px)) 48px clamp(20px, 3.5vw, 56px); }
-.stick { position: sticky; top: 32px; }
-.track h2 + p { color: #dfe5ff; margin: 8px 0 24px; min-height: 3.1em; }
-.lanes { position: relative; border-block: 3px solid #fff; transition: opacity .2s; }
-.stale { opacity: .35; }
-.lane { height: 96px; padding: 9px 0; border-bottom: 3px solid #fff; background: var(--track-deep); }
-.lane:last-of-type { border-bottom: 0; }
-.bar { height: 100%; min-width: 142px; display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: 0 20px 0 16px; background: var(--c); color: var(--navy); clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%); transition: width .45s cubic-bezier(.2, .8, .2, 1); }
-.bar div { line-height: 1.25; white-space: nowrap; }
-.bar div b { margin-right: 8px; font-size: 1.08rem; font-weight: 800; }
-.bar div small { font-size: .85rem; }
-.bar strong { font: 700 2.7rem/1 var(--num); letter-spacing: -.01em; }
-.finish { position: absolute; top: 0; bottom: 0; width: 10px; margin-left: -10px; pointer-events: none; background: repeating-conic-gradient(#fff 0 25%, var(--navy) 0 50%) 0 0 / 10px 10px; transition: left .45s cubic-bezier(.2, .8, .2, 1); }
-.axis { display: flex; justify-content: space-between; color: #dfe5ff; font-size: .85rem; margin-top: 8px; }
-.warn { background: var(--yellow); color: var(--navy); border-radius: 12px; padding: 12px 16px; margin-top: 16px; font-weight: 600; }
-.bmi { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; margin-top: 26px; }
-.bmi b { font: 700 2rem/1 var(--num); }
-.scale { position: relative; display: flex; gap: 3px; margin: 12px 0 6px; }
-.scale i { height: 10px; background: #fff; opacity: .28; }
-.scale i.on { background: var(--yellow); opacity: 1; }
-.scale u { position: absolute; top: -6px; width: 6px; height: 22px; margin-left: -3px; border-radius: 3px; background: #fff; box-shadow: 0 0 0 3px var(--navy); transition: left .45s; }
-.ticks { position: relative; height: 20px; font-size: .85rem; color: #dfe5ff; }
-.ticks span { position: absolute; transform: translateX(-50%); }
-
-/* 아래 구역 */
-.wrap { max-width: 1280px; margin: 0 auto; padding: 64px 20px; }
-.head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 16px 32px; margin-bottom: 24px; }
-.head p { color: var(--muted); margin-top: 6px; max-width: 40em; }
-.head .seg { width: 260px; }
-.goals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-.goals span { display: block; padding: 14px 18px; background: var(--soft); border-radius: 16px 16px 0 0; cursor: pointer; line-height: 1.25; height: 100%; }
-.goals b { display: block; font-size: 1.1rem; }
-.goals em { font: 700 1.7rem/1.1 var(--num); white-space: nowrap; }
-.goals :checked + span { background: var(--c); color: var(--navy); }
-.plan { border-top: 6px solid var(--c); padding-top: 22px; }
-.sum { font-size: 1.1rem; font-weight: 600; margin-bottom: 14px; max-width: 46em; }
-.day { display: grid; grid-template-columns: 56px minmax(0, 18em) minmax(0, 1fr) auto; gap: 4px 18px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--line); }
-.day > b:first-child { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--c); color: var(--navy); }
-.day.rest > b:first-child { background: var(--soft); color: var(--muted); }
-.day.rest { color: var(--muted); }
-.day h3 small { display: block; font-weight: 500; font-size: .9rem; color: var(--muted); }
-.day ul { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 4px 18px; }
-.day .k { text-align: right; white-space: nowrap; font: 700 1.4rem/1 var(--num); }
-.day .k small { font: 500 .85rem 'Pretendard Variable', sans-serif; }
-.walk { background: var(--soft); }
-.cols { display: grid; grid-template-columns: repeat(6, 1fr); gap: clamp(4px, 1.2vw, 16px); align-items: end; height: 250px; }
-.col { display: grid; justify-items: center; gap: 6px; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; align-content: end; height: 100%; }
-.col b { font: 700 clamp(1.15rem, 2.6vw, 1.7rem)/1 var(--num); }
-.col i { width: 100%; background: light-dark(#b9c5ff, #34429a); border-radius: 8px 8px 0 0; transition: height .4s; }
-.col.on i { background: var(--yellow); }
-.col small { font-size: .88rem; white-space: nowrap; }
-.note { color: var(--muted); font-size: .9rem; } .note p { max-width: 60em; }
-.note p + p { margin-top: 8px; }
-.dock { display: none; }
-@media (max-width: 860px) {
-  .top { grid-template-columns: minmax(0, 1fr); }
-  .form, .track { padding: 32px 20px; }
-  .stick { position: static; }
-  .track h2 + p { min-height: 0; }
-  .wrap { padding: 44px 20px; }
-  .dock { position: fixed; z-index: 5; inset: auto 0 0; display: grid; grid-template-columns: repeat(4, 1fr); background: var(--navy); color: #fff; padding: 9px 12px calc(9px + env(safe-area-inset-bottom, 0px)); text-align: center; line-height: 1.15; }
-  .dock b { display: block; font: 700 1.4rem/1.1 var(--num); color: var(--c); }
-  .dock small { font-size: .82rem; }
-  body { padding-bottom: 66px; }
-  .day { grid-template-columns: 48px minmax(0, 1fr) auto; }
-  .day ul { grid-column: 2 / -1; grid-row: 2; }
-}
-@media (max-width: 480px) {
-  .bar { padding: 0 20px 0 10px; }
-  .bar div small { font-size: .8rem; }
-  .bar.tight small { display: none; }
-  .goals span { padding: 12px 10px; }
-  .goals em { font-size: 1.35rem; }
-  .head .seg { width: 100%; }
-}
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
-</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&display=swap">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 <main>
-<div class="top">
-  <form class="form" id="form" novalidate>
-    <h1>기초대사량 계산기</h1>
-    <p>지금은 예시 값이에요. 내 정보로 바꾸면 결과가 바로 달라져요.</p>
 
+<!-- 홈 -->
+<section class="view" id="v-home" data-name="home" aria-label="홈">
+  <div class="sky"><div class="left"><div id="hGauge"></div><div><h1 id="hLeft"></h1><p id="hLeftSub"></p></div></div></div>
+  <div class="map" id="map"></div>
+  <a class="card next" id="next1" href="#meal"></a>
+</section>
+
+<!-- 식단 -->
+<section class="view" id="v-meal" data-name="meal" aria-label="식단" hidden>
+  <header class="band pink"><h1>식단</h1></header>
+  <div class="pad">
+    <div class="seg three" id="goalPick" role="group" aria-label="목표"></div>
+    <p class="warn" id="mWarn" hidden></p>
+    <div class="week" id="mWeek" role="group" aria-label="요일"></div>
+    <div class="kind" id="mKind"></div>
+    <div id="meals"></div>
+    <details class="fold"><summary>못 먹는 음식</summary><div class="tiles" id="no"></div><p class="hint">같은 음식도 만드는 곳마다 재료가 달라요. 알레르기가 심하면 먹기 전에 꼭 확인하세요. 채식은 달걀과 우유를 먹는 식단이에요.</p></details>
+    <details class="q"><summary aria-label="식단 설명"></summary><p>목표 칼로리에 평소 활동량이 이미 들어 있어요. 그래서 오늘 운동을 더 해도 먹을 양은 늘리지 않아요. 근력 운동 날은 단백질, 유산소 날은 탄수화물, 쉬는 날은 채소와 과일을 더 챙겨요.</p><p>음식 값 출처: 식품의약품안전처 식품영양성분 데이터베이스. 1인분 양은 보통 먹는 양이라 실제와 다를 수 있어요.</p></details>
+  </div>
+</section>
+
+<!-- 기록 -->
+<section class="view" id="v-log" data-name="log" aria-label="기록" hidden>
+  <header class="band yellow"><h1>기록</h1></header>
+  <nav class="sub" aria-label="기록 종류"><a href="#log" data-sub="food">먹은 것</a><a href="#log-move" data-sub="move">한 운동</a><a href="#log-cal" data-sub="cal">달력</a></nav>
+
+  <div class="pad" data-panel="food">
+    <div class="daynav"><button type="button" id="fPrev" aria-label="이전 날">‹</button><b id="fDate"></b><button type="button" id="fNext" aria-label="다음 날">›</button></div>
+    <div class="card eat"><div id="fGauge"></div><dl id="fNums"></dl></div>
+    <div class="card macro" id="macroCard"><div id="fPie"></div><ul id="fMacro"></ul></div>
+    <div id="fList"></div>
+    <h2>추가하기</h2>
+    <div class="seg" id="slots" role="radiogroup" aria-label="끼니"></div>
+    <input type="search" id="fFind" class="text" placeholder="음식 검색" aria-label="음식 검색" autocomplete="off">
+    <div class="tiles" id="fTiles"></div>
+    <button type="button" class="btn ghost" id="fMore" hidden>더 보기</button>
+    <form class="card add" id="fCustom" novalidate><label class="box"><small>음식 이름</small><span><input id="cName" maxlength="20" autocomplete="off"></span></label><label class="box"><small>1인분</small><span><input id="cKcal" type="number" inputmode="numeric">kcal</span></label><button class="btn">직접 추가</button><p class="err" id="cErr" role="alert"></p></form>
+  </div>
+
+  <div class="pad today" id="today" data-panel="move" hidden>
+    <div class="card burn"><div id="burnArt"></div><div><h2><span id="tTotal"></span><small>kcal 썼어요</small></h2><p id="tLead" class="hint"></p></div></div>
+    <div class="stack" id="stack" aria-hidden="true"><i></i><i></i><i></i></div>
+    <dl class="parts3" id="parts3"></dl>
+    <div id="list"></div>
+    <p class="foodline" id="food" hidden></p>
+    <div class="two"><button type="button" class="btn ghost" id="rest"></button><button type="button" class="btn" id="share">공유 카드</button></div>
+    <h2>운동 추가</h2>
+    <form id="addForm" novalidate>
+      <input type="search" id="find" class="text" placeholder="종목 검색" aria-label="종목 검색" autocomplete="off">
+      <div class="tiles" id="sports" role="radiogroup" aria-label="종목"></div>
+      <div class="seg" id="power" role="radiogroup" aria-label="강도"></div>
+      <p class="hint" id="metHint"></p>
+      <div class="two">
+        <label class="box"><small>운동한 시간</small><span><input id="min" type="number" inputmode="numeric" value="60">분</span></label>
+        <label class="box" id="startBox" hidden><small>시작 시각 (선택)</small><span><input id="start" type="time"></span></label>
+      </div>
+      <p class="hint" id="startHint" hidden>시작 시각을 넣으면 그때 걸은 걸음을 빼서 두 번 더하지 않아요. 비워 두면 조금 겹칠 수 있어요.</p>
+      <button class="btn" id="add"></button>
+    </form>
+    <label class="box"><small>오늘 걸음수 (비우면 <span id="tStepSrc" style="display:inline"></span>)</small><span><input id="tSteps" type="number" inputmode="numeric" min="0">보</span></label>
+    <details class="q"><summary aria-label="운동 칼로리 설명"></summary><p>운동 칼로리는 <a href="https://pacompendium.com/" target="_blank" rel="noopener">2024 Compendium of Physical Activities</a>의 MET 값으로 계산한 예측값이라 실제와 다를 수 있어요.</p></details>
+  </div>
+
+  <div class="pad" data-panel="cal" hidden>
+    <div class="card cal"><h2 id="streak"></h2><div class="calhead"><button type="button" id="prev" aria-label="이전 달">‹</button><b id="month"></b><button type="button" id="next" aria-label="다음 달">›</button></div><div class="grid7" id="grid7"></div><p class="legend"><i class="did"></i>운동한 날 <i class="off"></i>쉰 날</p></div>
+  </div>
+</section>
+
+<!-- 운동 -->
+<section class="view" id="v-move" data-name="move" aria-label="운동" hidden>
+  <header class="band violet"><h1>운동</h1></header>
+  <div class="pad" id="routine">
+    <div class="goals" id="goals" role="group" aria-label="목표"></div>
+    <div class="seg" role="group" aria-label="운동 장소">
+      <label><input class="sr" type="radio" name="place" value="0" checked><span>집에서</span></label>
+      <label><input class="sr" type="radio" name="place" value="1"><span>헬스장에서</span></label>
+    </div>
+    <div class="week" id="pWeek" role="group" aria-label="요일"></div>
+    <div id="plan"></div>
+    <button type="button" class="btn ghost" id="still"></button>
+    <details class="fold" id="ask"><summary>부위 고르기</summary>
+      <fieldset id="lossBox"><legend>어떻게 뺄까요?</legend><div class="seg">
+        <label><input class="sr" type="radio" name="loss" value="fat"><span>체지방 위주</span></label>
+        <label><input class="sr" type="radio" name="loss" value="weight" checked><span>체중 위주</span></label>
+      </div></fieldset>
+      <div class="seg" id="partMode" role="group" aria-label="부위 고르는 방법"><button type="button" data-mode="slim" id="slimBtn">빼기</button><button type="button" data-mode="strong">키우기</button></div>
+      <div id="bodyArt"></div>
+      <fieldset id="slimBox"><legend>빼고 싶은 곳</legend><div class="chips" id="slim"></div></fieldset>
+      <fieldset id="strongBox"><legend>키우고 싶은 곳</legend><div class="chips" id="strong"></div></fieldset>
+      <p class="hint" id="slimNote" hidden>특정 부위 지방만 골라 뺄 수는 없어요. 전체 체지방을 줄이면서 그 부위 근육을 탄탄하게 해요.</p>
+    </details>
+    <details class="q"><summary aria-label="루틴 설명"></summary><p id="planSum"></p><p>운동 중 통증이나 어지러움이 있으면 멈추세요. 처음이라면 세트를 하나 줄여 시작하세요.</p></details>
+  </div>
+</section>
+
+<!-- 내 몸 -->
+<section class="view" id="v-me" data-name="me" aria-label="내 몸" hidden>
+  <header class="band sky2"><h1>내 몸</h1></header>
+  <div class="pad">
+  <form id="form" novalidate>
     <fieldset>
-      <legend>내 몸</legend>
+      <legend class="sr">신체 정보</legend>
       <div class="seg">
         <label><input class="sr" type="radio" name="sex" value="male" checked><span>남성</span></label>
         <label><input class="sr" type="radio" name="sex" value="female"><span>여성</span></label>
@@ -172,232 +135,47 @@ select { width: 100%; min-height: 48px; border: 2px solid var(--line); border-ra
       </div>
       <div class="err" id="err" role="alert"></div>
     </fieldset>
-
+    <fieldset><legend>평소 하루</legend><div class="tiles jobs" id="jobs"></div></fieldset>
+    <div class="health" id="health" hidden></div>
     <fieldset>
-      <legend>평소 하루를 어떻게 보내나요?</legend>
-      <div class="jobs" id="jobs"></div>
-    </fieldset>
-
-    <fieldset>
-      <div class="steps"><label class="lab" for="steps">하루 평균 걸음수</label><output id="stepsOut" for="steps"></output></div>
+      <div class="steps"><label class="lab" for="steps">하루 걸음수</label><output id="stepsOut" for="steps"></output></div>
       <input id="steps" type="range" min="1000" max="25000" step="500" value="4000">
-      <p class="hint">휴대폰 건강 앱의 평균 걸음수에 맞춰 주세요. <span id="stepsHint"></span></p>
+      <p class="hint" id="stepsHint"></p>
     </fieldset>
-
-    <fieldset>
-      <legend>걷기 말고 따로 하는 운동</legend>
-      <div class="seg" id="ex"></div>
-    </fieldset>
-
-    <details>
-      <summary>계산 공식 바꾸기</summary>
-      <select id="formula" aria-label="계산 공식">
-        <option value="mifflin">Mifflin-St Jeor (권장)</option>
-        <option value="harris">Harris-Benedict (개정판)</option>
-        <option value="katch">Katch-McArdle (체지방률 필요)</option>
-      </select>
-      <label class="box" id="fatBox" hidden><small>체지방률</small><span><input id="fat" type="number" inputmode="decimal" value="20">%</span></label>
-    </details>
+    <fieldset><legend>따로 하는 운동</legend><div class="seg four" id="ex"></div></fieldset>
   </form>
 
-  <section class="track" aria-label="칼로리 비교 결과">
-    <div class="stick">
-      <h2>하루 <span id="tdee"></span>kcal를 쓰고 있어요</h2>
-      <p id="lead"></p>
-      <div class="lanes" id="lanes"></div>
-      <div class="axis"><span>0kcal</span><span>체크무늬 선이 유지 칼로리예요</span></div>
-      <p class="warn" id="warn" hidden></p>
-      <div class="bmi"><span>BMI</span><b id="bmi"></b><span id="cat"></span></div>
-      <div class="scale" id="scale" aria-hidden="true"></div>
-      <div class="ticks" id="ticks" aria-hidden="true"></div>
-    </div>
-  </section>
-</div>
-
-<section class="wrap" id="routine">
-  <div class="head">
-    <div><h2>목표에 맞춘 일주일 운동 루틴</h2><p>목표를 고르면 먹는 양과 운동이 함께 바뀌어요.</p></div>
-    <div class="seg" role="group" aria-label="운동 장소">
-      <label><input class="sr" type="radio" name="place" value="0" checked><span>집에서</span></label>
-      <label><input class="sr" type="radio" name="place" value="1"><span>헬스장에서</span></label>
-    </div>
+  <div class="card track">
+    <h2>하루 <span id="tdee"></span><small>kcal</small></h2>
+    <div class="lanes" id="lanes"></div>
+    <p class="warn" id="warn" hidden></p>
   </div>
-  <div class="goals" id="goals" role="group" aria-label="목표"></div>
-  <div class="plan" id="plan"></div>
+  <div class="card"><div class="bmi"><h2>BMI <span id="bmi"></span></h2><b id="cat"></b></div><div class="scale" id="scale" aria-hidden="true"></div><div class="ticks" id="ticks" aria-hidden="true"></div></div>
+  <div class="card"><h2>더 걸으면?</h2><div class="cols" id="cols"></div></div>
+
+  <details class="fold"><summary>계산 공식 바꾸기</summary>
+    <select id="formula" aria-label="계산 공식"><option value="mifflin">Mifflin-St Jeor (권장)</option><option value="harris">Harris-Benedict (개정판)</option><option value="katch">Katch-McArdle (체지방률 필요)</option></select>
+    <label class="box" id="fatBox" hidden><small>체지방률</small><span><input id="fat" type="number" inputmode="decimal" value="20">%</span></label>
+  </details>
+  <details class="fold"><summary>설명과 주의사항</summary><div class="note">
+    <p id="lead"></p>
+    <p>기초대사량은 가만히 있어도 쓰는 칼로리예요. 활동량은 걸음수를 기본으로 직업과 따로 하는 운동을 더해 추정해요. 걸음수에는 운동하며 걸은 걸음을 빼고 넣으세요.</p>
+    <p>모든 결과는 공식으로 구한 추정치예요. 임신 중이거나 질환, 부상, 섭식장애가 있다면 식단과 운동을 시작하기 전에 의사와 상의하세요.</p>
+    <p>입력한 정보와 기록은 이 기기에만 저장하고 어디로도 보내지 않아요.</p>
+    <p>운동 값: <a href="https://pacompendium.com/" target="_blank" rel="noopener">2024 Compendium of Physical Activities</a>. 음식 값: <a href="https://various.foodsafetykorea.go.kr/nutrient/" target="_blank" rel="noopener">식약처 식품영양성분 데이터베이스</a>, 운동 비교에 쓴 밥과 바나나는 <a href="https://fdc.nal.usda.gov/" target="_blank" rel="noopener">USDA FoodData Central</a>.</p>
+    <button type="button" class="link" id="wipe">내 기록 모두 지우기</button> <button type="button" class="link" id="again">첫 화면 다시 보기</button>
+  </div></details>
+  </div>
 </section>
-
-<section class="walk"><div class="wrap">
-  <div class="head"><div><h2>더 걸으면 얼마나 더 쓸까요?</h2><p>막대를 누르면 그 걸음수로 다시 계산해요. 숫자는 하루 유지 칼로리예요.</p></div></div>
-  <div class="cols" id="cols"></div>
-</div></section>
-
-<footer class="wrap note">
-  <p>활동량은 걸음수를 기본으로, 서서 일하거나 짐을 드는 직업과 따로 하는 운동을 더해 추정해요. 같은 걸음수라도 사람마다 차이가 있어요.</p>
-  <p>모든 결과는 공식으로 구한 추정치예요. 임신 중이거나 질환, 부상이 있다면 식단과 운동을 시작하기 전에 의사와 상의하세요. 운동 중 통증이나 어지러움이 있으면 멈추세요.</p>
-  <p>입력한 정보는 저장하거나 전송하지 않아요.</p>
-</footer>
 </main>
-<div class="dock" id="dock" aria-hidden="true"></div>
 
-<script>
-{
-  const $ = (id) => document.getElementById(id);
-  const fmt = (n) => Math.round(n).toLocaleString('ko-KR');
-  const picked = (name) => document.querySelector(`[name=${name}]:checked`).value;
+<nav class="tabs" id="tabs" aria-label="메뉴"></nav>
+<div class="sheet" id="sheet" hidden></div>
+<div class="intro" id="intro" role="dialog" aria-modal="true" aria-label="먹고뛰고 소개" hidden></div>
+<div class="toast" id="toast" role="status"></div>
 
-  // [id, 이름, 설명, 대표 걸음수, 걸음수에 안 잡히는 활동 보정]
-  const JOBS = [
-    ['home', '재택, 집에서 생활', '외출이 거의 없어요', 2500, 0],
-    ['office', '사무직', '출퇴근 말고는 앉아 있어요', 4000, 0],
-    ['student', '학생', '수업 듣고 캠퍼스를 오가요', 6500, 0],
-    ['shop', '매장, 카페 알바', '주로 서서 일해요', 9000, .05],
-    ['kitchen', '주방, 서빙 알바', '쉬지 않고 움직여요', 12000, .08],
-    ['field', '택배, 물류, 현장직', '무거운 짐을 들어요', 15000, .15],
-  ];
-  const EX = [['안 해요', 0], ['주 1~2회', .05], ['주 3~4회', .1], ['주 5회 이상', .16]];
-  // 걸음수 → 활동 배수 (사이 값은 직선으로 이음)
-  const PAL = [[1000, 1.2], [3000, 1.23], [5000, 1.3], [7500, 1.4], [10000, 1.5], [12500, 1.6], [15000, 1.7], [20000, 1.85], [25000, 1.95]];
-  const BMI = [[18.5, '저체중'], [23, '정상'], [25, '비만 전단계'], [30, '1단계 비만'], [35, '2단계 비만'], [Infinity, '3단계 비만']];
-  const GOALS = { lose: ['감량', 'var(--sky)'], keep: ['유지', '#fff'], gain: ['증량', 'var(--yellow)'] };
-  const PLANC = { lose: 'var(--sky)', keep: '#b9c5ff', gain: 'var(--yellow)' };
-
-  // 운동: 이름, 집 동작, 헬스장 동작, MET
-  const W = {
-    A: ['전신 근력 1', ['스쿼트', '무릎 푸시업', '플랭크 (30초씩)'], ['고블릿 스쿼트', '덤벨 벤치프레스', '랫풀다운'], 4.5],
-    B: ['전신 근력 2', ['런지 (양쪽)', '힙 브리지', '슈퍼맨'], ['루마니안 데드리프트', '숄더 프레스', '시티드 로우'], 4.5],
-    U1: ['상체 근력 1', ['푸시업', '의자 딥스', '가방 들고 로우'], ['벤치프레스', '랫풀다운', '숄더 프레스'], 5],
-    L1: ['하체 근력 1', ['가방 메고 스쿼트', '런지 (양쪽)', '카프 레이즈'], ['스쿼트', '레그 컬', '카프 레이즈'], 5],
-    U2: ['상체 근력 2', ['파이크 푸시업', '좁은 푸시업', '슈퍼맨'], ['시티드 로우', '인클라인 프레스', '이두 컬'], 5],
-    L2: ['하체 근력 2', ['불가리안 스플릿 스쿼트', '한 발 힙 브리지', '플랭크 (45초씩)'], ['루마니안 데드리프트', '레그 프레스', '행잉 레그레이즈'], 5],
-    C: ['유산소', ['숨이 조금 찰 만큼 빠르게 걷기'], ['러닝머신 빠르게 걷기'], 4.3],
-    S: ['회복 스트레칭', ['종아리, 허벅지, 허리 천천히 늘리기'], ['폼롤러로 종아리, 허벅지, 허리 풀기'], 2.3],
-    R: ['쉬는 날', ['평소처럼 생활해요'], ['평소처럼 생활해요'], 1],
-  };
-  const WEEK = {
-    lose: ['A40', 'C40', 'B40', 'S15', 'A40', 'C50', 'R0'],
-    keep: ['A40', 'R0', 'C30', 'B40', 'R0', 'C30', 'R0'],
-    gain: ['U150', 'L150', 'R0', 'U250', 'L250', 'S15', 'R0'],
-  };
-  const REPS = { lose: '15회씩 3세트', keep: '12회씩 3세트', gain: '8~10회씩 4세트' };
-  const TIP = { lose: '세트 사이 45초 쉬기', keep: '세트 사이 1분 쉬기', gain: '세트 사이 2분 쉬기' };
-
-  $('jobs').innerHTML = JOBS.map(([id, n, d], i) => `<label><input class="sr" type="radio" name="job" value="${i}" ${i === 1 ? 'checked' : ''}><span><b>${n}</b><small>${d}</small></span></label>`).join('');
-  $('ex').innerHTML = EX.map(([n], i) => `<label><input class="sr" type="radio" name="ex" value="${i}" ${i ? '' : 'checked'}><span>${n}</span></label>`).join('');
-  $('goals').innerHTML = Object.entries(GOALS).map(([k, [n]]) => `<label style="--c:${PLANC[k]}"><input class="sr" type="radio" name="goal" value="${k}" ${k === 'keep' ? 'checked' : ''}><span><b>${n}</b><em id="g-${k}"></em> kcal</span></label>`).join('');
-  $('lanes').innerHTML = ['bmr', 'lose', 'keep', 'gain'].map((k) => {
-    const [n, c] = GOALS[k] || ['기초대사량', '#93a6ff'];
-    return `<div class="lane"><div class="bar" id="b-${k}" style="--c:${c}"><div><b>${n}</b><small id="s-${k}"></small></div><strong id="n-${k}"></strong></div></div>`;
-  }).join('') + '<div class="finish" id="finish"></div>';
-  $('dock').innerHTML = ['bmr', 'lose', 'keep', 'gain'].map((k) => `<div style="--c:${(GOALS[k] || [0, '#b4c1ff'])[1]}"><b id="d-${k}"></b><small>${(GOALS[k] || ['기초대사량'])[0]}</small></div>`).join('');
-  const bpos = (v) => (Math.min(Math.max(v, 15), 40) - 15) * 4;
-  $('scale').innerHTML = BMI.map(([t], i) => `<i style="flex:${bpos(t) - bpos(i ? BMI[i - 1][0] : 15)} 0 0"></i>`).join('') + '<u id="pin"></u>';
-  $('ticks').innerHTML = BMI.slice(0, 5).map(([t]) => `<span style="left:${bpos(t)}%">${t}</span>`).join('');
-  const WALK = [2500, 5000, 7500, 10000, 12500, 15000];
-  $('cols').innerHTML = WALK.map((s) => `<button type="button" class="col" data-s="${s}"><b></b><i></i><small>${fmt(s)}보</small></button>`).join('');
-
-  function bmrOf(sex, age, h, w, fat, f) {
-    const m = sex === 'male';
-    if (f === 'mifflin') return 10 * w + 6.25 * h - 5 * age + (m ? 5 : -161);
-    if (f === 'harris') return m ? 88.362 + 13.397 * w + 4.799 * h - 5.677 * age : 447.593 + 9.247 * w + 3.098 * h - 4.33 * age;
-    return 370 + 21.6 * w * (1 - fat / 100);
-  }
-  function factor(steps) {
-    const i = Math.max(1, PAL.findIndex(([s]) => steps <= s));
-    const [s0, f0] = PAL[i - 1], [s1, f1] = PAL[i];
-    return f0 + (f1 - f0) * (steps - s0) / (s1 - s0) + JOBS[picked('job')][4] + EX[picked('ex')][1];
-  }
-  const RULES = [['age', 15, 100, '나이는 15~100세'], ['height', 100, 250, '키는 100~250cm'], ['weight', 25, 300, '몸무게는 25~300kg'], ['fat', 3, 70, '체지방률은 3~70%']];
-
-  function update() {
-    const f = $('formula').value, steps = Number($('steps').value);
-    $('fatBox').hidden = f !== 'katch';
-    $('stepsOut').innerHTML = `${fmt(steps)}<small>보</small>`;
-    $('steps').style.setProperty('--p', (steps - 1000) / 240 + '%');
-    $('steps').setAttribute('aria-valuetext', fmt(steps) + '보');
-    $('stepsHint').textContent = steps < 5000 ? '거의 앉아서 지내는 편이에요.' : steps < 7500 ? '활동이 조금 적은 편이에요.' : steps < 10000 ? '적당히 움직이는 편이에요.' : steps < 12500 ? '활발한 편이에요.' : '아주 활발한 편이에요.';
-
-    const msgs = RULES.filter(([id, lo, hi]) => {
-      if (id === 'fat' && f !== 'katch') return false;
-      const v = $(id).value.trim(), n = Number(v), bad = v === '' || !(n >= lo && n <= hi);
-      $(id).closest('.box').classList.toggle('bad', bad);
-      $(id).setAttribute('aria-invalid', bad);
-      return bad;
-    }).map((r) => r[3]);
-    $('err').textContent = msgs.length ? msgs.join(', ') + ' 사이로 입력하세요.' : '';
-    for (const id of ['lanes', 'plan', 'cols', 'dock']) $(id).classList.toggle('stale', msgs.length > 0);
-    if (msgs.length) return;
-
-    const [age, h, w, fat] = RULES.map(([id]) => Number($(id).value));
-    const sex = picked('sex'), bmr = bmrOf(sex, age, h, w, fat, f), tdee = bmr * factor(steps), bmi = w / (h / 100) ** 2;
-    // 안전장치: 저체중·미성년자에게는 감량을 권하지 않고, 최소 섭취량 아래로 내리지 않음
-    const noCut = bmi < 18.5 || age < 18;
-    const floor = Math.min(tdee, sex === 'male' ? 1500 : 1200);
-    const kcal = { bmr, lose: noCut ? tdee : Math.max(tdee - 500, floor), keep: tdee, gain: tdee + 500 };
-    const cut = tdee - kcal.lose;
-
-    $('tdee').textContent = fmt(tdee) + ' ';
-    $('lead').textContent = `가만히 있어도 쓰는 기초대사량이 ${fmt(bmr)}kcal, 걷고 일하고 운동하며 쓰는 양이 ${fmt(tdee - bmr)}kcal예요.`;
-    const sub = { bmr: '누워만 있어도', lose: noCut ? '권하지 않아요' : `${fmt(cut)} 덜 먹기`, keep: '이만큼 먹기', gain: '500 더 먹기' };
-    for (const k in kcal) {
-      const pct = kcal[k] / kcal.gain * 100;
-      $('b-' + k).style.width = pct + '%';
-      $('b-' + k).classList.toggle('tight', pct < 72);
-      $('s-' + k).textContent = sub[k];
-      $('n-' + k).textContent = $('d-' + k).textContent = k === 'lose' && noCut ? '-' : fmt(kcal[k]);
-      if (k !== 'bmr') $('g-' + k).textContent = k === 'lose' && noCut ? '-' : fmt(kcal[k]);
-    }
-    $('finish').style.left = tdee / kcal.gain * 100 + '%';
-    $('warn').hidden = !noCut && cut >= 499;
-    $('warn').textContent = age < 18 ? '성장기에는 감량 식단을 권하지 않아요. 필요하면 의사와 상의하세요.' : noCut ? '저체중이라 감량은 권하지 않아요. 유지나 증량을 골라 주세요.' : `너무 적게 먹지 않도록 감량은 하루 ${fmt(kcal.lose)}kcal까지만 줄였어요.`;
-    const ci = BMI.findIndex(([t]) => bmi < t);
-    $('bmi').textContent = bmi.toFixed(1);
-    $('cat').textContent = BMI[ci][1];
-    document.querySelectorAll('#scale i').forEach((e, i) => e.classList.toggle('on', i === ci));
-    $('pin').style.left = bpos(bmi) + '%';
-
-    // 운동 루틴
-    const goal = picked('goal'), place = Number(picked('place'));
-    $('plan').style.setProperty('--c', PLANC[goal]);
-    if (goal === 'lose' && noCut) $('plan').innerHTML = `<p class="sum">${$('warn').textContent}</p>`;
-    else {
-      const busy = steps >= 12000;
-      let total = 0;
-      const rows = WEEK[goal].map((code, i) => {
-        let key = code.match(/^(?:[UL]\d|[A-Z])/)[0], min = Number(code.slice(key.length));
-        if (busy && key === 'C') { key = 'S'; min = 20; }
-        const [name, ...x] = W[key], met = x[2], strength = 'ABUL'.includes(key[0]);
-        const burn = Math.max(0, met - 1) * w * min / 60;
-        total += burn;
-        const day = '월화수목금토일'[i];
-        return `<div class="day ${key === 'R' ? 'rest' : ''}"><b>${day}</b><h3>${name}${strength ? `<small>${REPS[goal]}, ${TIP[goal]}</small>` : ''}</h3><ul>${x[place].map((m) => `<li>${m}</li>`).join('')}</ul><div class="k">${min ? `${min}<small>분</small> ${fmt(burn)}<small>kcal</small>` : ''}</div></div>`;
-      }).join('');
-      const pace = (d) => (d * 7 / 7700).toFixed(1);
-      const eat = `하루 ${fmt(kcal[goal])}kcal를 먹으면서 아래대로 움직이면 운동으로 일주일에 약 ${fmt(total)}kcal를 써요. `;
-      const aim = goal === 'lose' ? (cut >= 70 ? `식사만으로 일주일에 약 ${pace(cut)}kg씩 줄어드는 속도예요.` : '먹는 양을 더 줄이기보다 움직임을 늘려 보세요.') : goal === 'keep' ? '지금 체중을 지키면서 체력을 기르는 구성이에요.' : `일주일에 약 ${pace(500)}kg씩 늘어나는 속도예요. 지방보다 근육이 늘도록 근력 운동 위주로 짰어요.`;
-      $('plan').innerHTML = `<p class="sum">${eat}${aim}</p>${rows}<p class="hint" style="margin-top:16px">${busy ? '이미 하루 12,000보 이상 걷고 있어서 유산소 대신 회복 스트레칭을 넣었어요. ' : ''}처음이라면 세트를 하나 줄여 시작하세요. 루틴을 꾸준히 하게 되면 위의 "따로 하는 운동"을 바꿔서 칼로리를 다시 확인하세요.</p>`;
-    }
-
-    // 걸음수 비교
-    const vals = WALK.map((s) => bmr * factor(s)), max = Math.max(...vals);
-    document.querySelectorAll('.col').forEach((c, i) => {
-      c.querySelector('b').textContent = fmt(vals[i]);
-      c.querySelector('i').style.height = vals[i] / max * 185 + 'px';
-      c.classList.toggle('on', WALK[i] === steps);
-      c.setAttribute('aria-pressed', WALK[i] === steps);
-    });
-  }
-
-  document.addEventListener('input', (e) => {
-    if (e.target.name === 'job') $('steps').value = JOBS[e.target.value][3];
-    update();
-  });
-  $('cols').addEventListener('click', (e) => {
-    const c = e.target.closest('.col');
-    if (c) { $('steps').value = c.dataset.s; update(); }
-  });
-  $('form').addEventListener('submit', (e) => e.preventDefault());
-  update();
-}
-</script>
+<script src="art.js"></script>
+<script src="foods.js"></script>
+<script src="app.js"></script>
 </body>
 </html>
