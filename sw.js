@@ -1,6 +1,6 @@
 // 인터넷이 되면 최신 파일을, 안 되면 저장해 둔 파일을 쓴다. 글꼴은 저장본을 먼저 쓴다.
-const CACHE = 'track-v3';
-const FILES = ['./', 'style.css', 'art.js', 'foods.js', 'foods-more.js', 'app.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
+const CACHE = 'track-v4';
+const FILES = ['./', 'style.css', 'art.js', 'foods.js', 'foods-more.js', 'app.js', 'stats.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith('track-') && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', (e) => {
