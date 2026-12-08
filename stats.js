@@ -23,7 +23,7 @@
   }
   function stop() {
     window['ga-disable-' + ID] = true;
-    for (const c of document.cookie.split('; ')) { const n = c.split('=')[0]; if (/^_ga/.test(n)) document.cookie = `${n}=; Max-Age=0; path=/bmr-calculator/`; }
+    for (const c of document.cookie.split('; ')) { const n = c.split('=')[0]; if (/^_ga/.test(n)) for (const p of ['/', '/bmr-calculator', '/bmr-calculator/']) for (const d of ['', `; domain=${location.hostname}`]) document.cookie = `${n}=; Max-Age=0; path=${p}${d}`; }
   }
   function draw() { btn.textContent = read() === 'off' ? '방문 집계 켜기' : '방문 집계 끄기'; }
   if (site) {
