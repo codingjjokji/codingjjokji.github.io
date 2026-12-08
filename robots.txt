@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://codingjjokji.github.io/sitemap.xml
